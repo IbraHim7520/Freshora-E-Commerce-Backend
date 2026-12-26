@@ -1,0 +1,785 @@
+{
+  "project": "Freshora",
+  "baseUrl": "/api/v1",
+  "auth": {
+    "transport": "httpOnly Cookie",
+    "cookieName": "token",
+    "roles": {
+      "ADMIN": "Admin",
+      "USER": "Customer"
+    },
+    "orderStatuses": [
+      "Pending",
+      "Processing",
+      "Shipped",
+      "Delivered",
+      "Cancelled"
+    ]
+  },
+  "databaseCollections": {
+    "categories": {
+      "_id": "67a111111111111111111111",
+      "name": "Fresh Vegetables",
+      "slug": "fresh-vegetables",
+      "status": "ACTIVE",
+      "description": "Farm-fresh daily vegetables",
+      "createdAt": "2026-12-26T12:00:00.000Z",
+      "updatedAt": "2026-12-26T12:00:00.000Z"
+    },
+    "products": {
+      "_id": "67a222222222222222222222",
+      "name": "Organic Tomato",
+      "sku": "FRS-TOM-01",
+      "category": "67a111111111111111111111",
+      "description": "Locally grown ripe tomatoes",
+      "regularPrice": 120,
+      "discount": 10,
+      "stock": 50,
+      "unit": "kg",
+      "weight": 1,
+      "featured": true,
+      "status": "in-stock",
+      "expirable": true,
+      "expiryDate": "2027-01-05",
+      "tags": ["organic", "tomato", "salad"],
+      "images": [
+        {
+          "url": "https://res.cloudinary.com/demo/image/upload/freshora/products/tomato.webp",
+          "publicId": "freshora/products/tomato"
+        }
+      ],
+      "createdAt": "2026-12-26T12:00:00.000Z",
+      "updatedAt": "2026-12-26T12:00:00.000Z"
+    },
+    "users": {
+      "_id": "67a333333333333333333333",
+      "username": "ibrahim",
+      "email": "ibrahim@example.com",
+      "password": "$2b$12$hashed_password_value",
+      "role": "Customer",
+      "tokenVersion": 0,
+      "createdAt": "2026-12-26T12:00:00.000Z",
+      "updatedAt": "2026-12-26T12:00:00.000Z"
+    },
+    "carts": {
+      "_id": "67a444444444444444444444",
+      "userId": "67a333333333333333333333",
+      "productId": "67a222222222222222222222",
+      "totalQuantity": 2,
+      "unitPrice": 108,
+      "totalPrice": 216,
+      "createdAt": "2026-12-26T12:00:00.000Z",
+      "updatedAt": "2026-12-26T12:00:00.000Z"
+    },
+    "orders": {
+      "_id": "67a555555555555555555555",
+      "userId": "67a333333333333333333333",
+      "customerName": "MD. IBRAHIM",
+      "phone": "01836284728",
+      "deliveryAddress": {
+        "address": "House 12, Road 4",
+        "area": "Tejgaon",
+        "city": "Dhaka",
+        "postalCode": "1207",
+        "deliveryNote": "Handle with care"
+      },
+      "items": [
+        {
+          "productId": "67a222222222222222222222",
+          "name": "Organic Tomato",
+          "image": {
+            "url": "https://res.cloudinary.com/demo/image/upload/freshora/products/tomato.webp",
+            "publicId": "freshora/products/tomato"
+          },
+          "quantity": 2,
+          "unitPrice": 108,
+          "totalPrice": 216
+        }
+      ],
+      "totalItems": 2,
+      "subtotal": 216,
+      "deliveryFee": 70,
+      "totalAmount": 286,
+      "paymentMethod": "COD",
+      "paymentStatus": "Pending",
+      "orderStatus": "Pending",
+      "createdAt": "2026-12-26T12:00:00.000Z",
+      "updatedAt": "2026-12-26T12:00:00.000Z"
+    },
+    "reviews": {
+      "_id": "67a666666666666666666666",
+      "productID": "67a222222222222222222222",
+      "reviewerId": "67a333333333333333333333",
+      "rating": 5,
+      "comment": "Very fresh and delivered on time.",
+      "reviewDate": "2026-12-26T12:00:00.000Z"
+    }
+  },
+  "endpoints": {
+    "auth": {
+      "POST /api/v1/auth/register": {
+        "authRequired": false,
+        "body": {
+          "username": "ibrahim",
+          "email": "ibrahim@example.com",
+          "password": "StrongPassword123"
+        },
+        "response": {
+          "success": true,
+          "message": "User registered successfully",
+          "data": {
+            "user": {
+              "id": "67a333333333333333333333",
+              "username": "ibrahim",
+              "email": "ibrahim@example.com",
+              "role": "Customer"
+            }
+          }
+        }
+      },
+      "POST /api/v1/auth/login": {
+        "authRequired": false,
+        "body": {
+          "email": "ibrahim@example.com",
+          "password": "StrongPassword123",
+          "rememberMe": true
+        },
+        "response": {
+          "success": true,
+          "message": "Login successful",
+          "data": {
+            "user": {
+              "id": "67a333333333333333333333",
+              "username": "ibrahim",
+              "email": "ibrahim@example.com",
+              "role": "Customer"
+            }
+          }
+        }
+      },
+      "GET /api/v1/auth/me": {
+        "authRequired": true,
+        "response": {
+          "success": true,
+          "message": "Authenticated successfully",
+          "data": {
+            "user": {
+              "id": "67a333333333333333333333",
+              "username": "ibrahim",
+              "email": "ibrahim@example.com",
+              "role": "Customer",
+              "createdAt": "2026-12-26T12:00:00.000Z"
+            }
+          }
+        }
+      },
+      "POST /api/v1/auth/logout": {
+        "authRequired": false,
+        "response": {
+          "success": true,
+          "message": "Logout successful",
+          "data": null
+        }
+      },
+      "PATCH /api/v1/auth/password": {
+        "authRequired": true,
+        "roles": ["Customer", "Admin"],
+        "body": {
+          "currentPassword": "StrongPassword123",
+          "newPassword": "NewStrongPassword456",
+          "confirmPassword": "NewStrongPassword456"
+        },
+        "response": {
+          "success": true,
+          "message": "Password updated successfully. Please login again",
+          "data": null
+        }
+      }
+    },
+    "categories": {
+      "POST /api/v1/category/create": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "body": {
+          "name": "Fresh Vegetables",
+          "slug": "fresh-vegetables",
+          "status": "ACTIVE",
+          "description": "Farm-fresh daily vegetables"
+        },
+        "response": {
+          "success": true,
+          "message": "Category created successfully",
+          "data": {
+            "id": "67a111111111111111111111",
+            "name": "Fresh Vegetables",
+            "slug": "fresh-vegetables",
+            "status": "ACTIVE",
+            "description": "Farm-fresh daily vegetables",
+            "createdAt": "2026-12-26T12:00:00.000Z",
+            "updatedAt": "2026-12-26T12:00:00.000Z"
+          }
+        }
+      },
+      "GET /api/v1/category/categories": {
+        "authRequired": false,
+        "query": {
+          "status": "ACTIVE | INACTIVE | ALL"
+        },
+        "response": {
+          "success": true,
+          "message": "Categories fetched successfully",
+          "data": [
+            {
+              "_id": "67a111111111111111111111",
+              "name": "Fresh Vegetables",
+              "slug": "fresh-vegetables",
+              "status": "ACTIVE",
+              "description": "Farm-fresh daily vegetables"
+            }
+          ]
+        }
+      },
+      "PATCH /api/v1/category/update/:catId": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "params": {
+          "catId": "67a111111111111111111111"
+        },
+        "body": {
+          "status": "INACTIVE",
+          "name": "Updated Category Name",
+          "description": "Updated description"
+        },
+        "response": {
+          "success": true,
+          "message": "Category updated successfully",
+          "data": {
+            "_id": "67a111111111111111111111",
+            "name": "Updated Category Name",
+            "slug": "fresh-vegetables",
+            "status": "INACTIVE",
+            "description": "Updated description"
+          }
+        }
+      },
+      "DELETE /api/v1/category/:categoryId": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "params": {
+          "categoryId": "67a111111111111111111111"
+        },
+        "response": {
+          "success": true,
+          "message": "Category deleted successfully",
+          "data": null
+        }
+      }
+    },
+    "products": {
+      "POST /api/v1/product/create": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "contentType": "multipart/form-data",
+        "body": {
+          "productName": "Organic Tomato",
+          "productSKU": "FRS-TOM-01",
+          "productCategory": "67a111111111111111111111",
+          "productDescription": "Locally grown ripe tomatoes",
+          "productRegularPrice": "120",
+          "productDiscount": "10",
+          "productStock": "50",
+          "productUnit": "kg",
+          "productWeight": "1",
+          "productFeatured": "true",
+          "productStatus": "in-stock",
+          "productExpirable": "true",
+          "productExpiryDate": "2027-01-05",
+          "productTags": "organic,tomato,salad",
+          "productImages": "<File[] up to 5 images>"
+        },
+        "response": {
+          "success": true,
+          "message": "Product created successfully",
+          "data": {
+            "_id": "67a222222222222222222222",
+            "name": "Organic Tomato",
+            "categoryName": "Fresh Vegetables"
+          }
+        }
+      },
+      "GET /api/v1/product/get-all-products": {
+        "authRequired": false,
+        "query": {
+          "page": 1,
+          "limit": 15
+        },
+        "response": {
+          "success": true,
+          "message": "Products fetched successfully",
+          "data": [
+            {
+              "_id": "67a222222222222222222222",
+              "name": "Organic Tomato",
+              "categoryName": "Fresh Vegetables",
+              "regularPrice": 120,
+              "discount": 10,
+              "stock": 50
+            }
+          ],
+          "pagination": {
+            "currentPage": 1,
+            "limit": 15,
+            "totalProducts": 1,
+            "totalPages": 1,
+            "hasNextPage": false,
+            "hasPrevPage": false
+          }
+        }
+      },
+      "GET /api/v1/product/all-products": {
+        "authRequired": false,
+        "response": {
+          "success": true,
+          "message": "All products fetched successfully",
+          "data": []
+        }
+      },
+      "GET /api/v1/product/featured-product": {
+        "authRequired": false,
+        "response": {
+          "success": true,
+          "message": "Featured products fetched successfully",
+          "data": []
+        }
+      },
+      "GET /api/v1/product/deals-product": {
+        "authRequired": false,
+        "response": {
+          "success": true,
+          "message": "Deals products fetched successfully",
+          "data": []
+        }
+      },
+      "GET /api/v1/product/details/:productID": {
+        "authRequired": false,
+        "params": {
+          "productID": "67a222222222222222222222"
+        },
+        "response": {
+          "success": true,
+          "message": "Product details fetched successfully",
+          "data": {
+            "_id": "67a222222222222222222222",
+            "name": "Organic Tomato",
+            "categoryName": "Fresh Vegetables"
+          }
+        }
+      },
+      "GET /api/v1/product/categoryProduct/:categoryId": {
+        "authRequired": false,
+        "params": {
+          "categoryId": "67a111111111111111111111"
+        },
+        "response": {
+          "success": true,
+          "message": "Category products fetched successfully",
+          "data": []
+        }
+      },
+      "GET /api/v1/product/search": {
+        "authRequired": false,
+        "query": {
+          "q": "tomato"
+        },
+        "response": {
+          "success": true,
+          "data": [
+            {
+              "_id": "67a222222222222222222222",
+              "name": "Organic Tomato",
+              "images": [],
+              "regularPrice": 120,
+              "discount": 10
+            }
+          ]
+        }
+      },
+      "PATCH /api/v1/product/updatep/:productID": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "params": {
+          "productID": "67a222222222222222222222"
+        },
+        "body": {
+          "stock": 80,
+          "discount": 15,
+          "featured": true,
+          "status": "in-stock"
+        },
+        "response": {
+          "success": true,
+          "message": "Product updated successfully"
+        }
+      },
+      "DELETE /api/v1/product/delete-product/:productID": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "params": {
+          "productID": "67a222222222222222222222"
+        },
+        "response": {
+          "success": true,
+          "message": "Product deleted successfully"
+        }
+      },
+      "POST /api/v1/product/create-review": {
+        "authRequired": true,
+        "roles": ["Customer"],
+        "body": {
+          "productID": "67a222222222222222222222",
+          "rating": 5,
+          "comment": "Very fresh and delivered on time."
+        },
+        "response": {
+          "success": true,
+          "message": "Review Posted Successfully!",
+          "data": {
+            "_id": "67a666666666666666666666",
+            "productID": "67a222222222222222222222",
+            "rating": 5,
+            "comment": "Very fresh and delivered on time.",
+            "reviewerId": "67a333333333333333333333",
+            "reviewDate": "2026-12-26T12:00:00.000Z"
+          }
+        }
+      },
+      "GET /api/v1/product/reviews/:productID": {
+        "authRequired": false,
+        "params": {
+          "productID": "67a222222222222222222222"
+        },
+        "response": {
+          "success": true,
+          "message": "Reviews Fetched Successfully!",
+          "data": [
+            {
+              "_id": "67a666666666666666666666",
+              "rating": 5,
+              "comment": "Very fresh and delivered on time.",
+              "userName": "ibrahim"
+            }
+          ]
+        }
+      },
+      "GET /api/v1/product/my-reviews": {
+        "authRequired": true,
+        "roles": ["Customer"],
+        "response": {
+          "success": true,
+          "message": "Review fetched successfully.",
+          "data": []
+        }
+      },
+      "GET /api/v1/product/reviews": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "response": {
+          "success": true,
+          "message": "Reviews fetched successfully",
+          "data": [
+            {
+              "_id": "67a666666666666666666666",
+              "username": "ibrahim",
+              "productName": "Organic Tomato",
+              "rating": 5,
+              "comment": "Very fresh and delivered on time."
+            }
+          ]
+        }
+      },
+      "DELETE /api/v1/product/delete/:reviewID": {
+        "authRequired": true,
+        "roles": ["Customer", "Admin"],
+        "params": {
+          "reviewID": "67a666666666666666666666"
+        },
+        "response": {
+          "success": true,
+          "message": "Review deleted successfully!",
+          "data": { "deletedCount": 1 }
+        }
+      },
+      "DELETE /api/v1/product/reviews/:id": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "params": {
+          "id": "67a666666666666666666666"
+        },
+        "response": {
+          "success": true,
+          "message": "Review deleted successfully"
+        }
+      }
+    },
+    "cart": {
+      "POST /api/v1/carts/add": {
+        "authRequired": true,
+        "roles": ["Customer"],
+        "body": {
+          "productId": "67a222222222222222222222",
+          "totalQuantity": 2
+        },
+        "response": {
+          "success": true,
+          "message": "Product added to cart successfully!",
+          "data": {
+            "_id": "67a444444444444444444444",
+            "productId": "67a222222222222222222222",
+            "totalQuantity": 2,
+            "unitPrice": 120,
+            "totalPrice": 240
+          }
+        }
+      },
+      "GET /api/v1/carts/my-cart": {
+        "authRequired": true,
+        "roles": ["Customer"],
+        "response": {
+          "success": true,
+          "message": "Cart data fetched successfully!",
+          "data": [
+            {
+              "_id": "67a444444444444444444444",
+              "productId": "67a222222222222222222222",
+              "name": "Organic Tomato",
+              "image": null,
+              "totalQuantity": 2,
+              "unitPrice": 120,
+              "totalPrice": 240,
+              "inStock": true
+            }
+          ]
+        }
+      },
+      "PATCH /api/v1/carts/:cartId": {
+        "authRequired": true,
+        "roles": ["Customer"],
+        "params": {
+          "cartId": "67a444444444444444444444"
+        },
+        "body": {
+          "totalQuantity": 3
+        },
+        "response": {
+          "success": true,
+          "message": "Cart item updated successfully!",
+          "data": {
+            "_id": "67a444444444444444444444",
+            "totalQuantity": 3,
+            "unitPrice": 120,
+            "totalPrice": 360
+          }
+        }
+      },
+      "DELETE /api/v1/carts/:cartId": {
+        "authRequired": true,
+        "roles": ["Customer"],
+        "params": {
+          "cartId": "67a444444444444444444444"
+        },
+        "response": {
+          "success": true,
+          "message": "Cart item deleted successfully!",
+          "data": { "deletedCount": 1 }
+        }
+      }
+    },
+    "orders": {
+      "POST /api/v1/orders/create": {
+        "authRequired": true,
+        "roles": ["Customer"],
+        "body": {
+          "customerName": "MD. IBRAHIM",
+          "phone": "01836284728",
+          "address": "House 12, Road 4",
+          "area": "Tejgaon",
+          "city": "Dhaka",
+          "postalCode": "1207",
+          "deliveryNote": "Handle with care"
+        },
+        "response": {
+          "success": true,
+          "message": "Order placed successfully!",
+          "data": {
+            "orderId": "67a555555555555555555555",
+            "subtotal": 216,
+            "deliveryFee": 70,
+            "totalAmount": 286,
+            "paymentMethod": "COD",
+            "paymentStatus": "Pending",
+            "orderStatus": "Pending"
+          }
+        }
+      },
+      "GET /api/v1/orders/my-orders": {
+        "authRequired": true,
+        "roles": ["Customer"],
+        "response": {
+          "success": true,
+          "message": "Orders Fetched Successfully!",
+          "data": []
+        }
+      },
+      "DELETE /api/v1/orders/delete-order/:orderId": {
+        "authRequired": true,
+        "roles": ["Customer"],
+        "params": {
+          "orderId": "67a555555555555555555555"
+        },
+        "response": {
+          "success": true,
+          "message": "Order deleted successfully!",
+          "data": { "deletedCount": 1 }
+        }
+      },
+      "GET /api/v1/orders/all-orders": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "query": {
+          "page": 1,
+          "limit": 10,
+          "status": "Pending"
+        },
+        "response": {
+          "success": true,
+          "message": "All orders fetched successfully",
+          "data": [],
+          "pagination": {
+            "totalOrders": 0,
+            "currentPage": 1,
+            "totalPages": 0,
+            "limit": 10
+          }
+        }
+      },
+      "PATCH /api/v1/orders/update-status/:id": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "params": {
+          "id": "67a555555555555555555555"
+        },
+        "body": {
+          "orderStatus": "Delivered"
+        },
+        "response": {
+          "success": true,
+          "message": "Order status updated successfully",
+          "data": {
+            "orderId": "67a555555555555555555555",
+            "orderStatus": "Delivered",
+            "paymentStatus": "Paid"
+          }
+        }
+      },
+      "DELETE /api/v1/orders/delete-order/:id": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "params": {
+          "id": "67a555555555555555555555"
+        },
+        "response": {
+          "success": true,
+          "message": "Order deleted successfully",
+          "data": null
+        }
+      }
+    },
+    "users": {
+      "GET /api/v1/users/all": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "query": {
+          "page": 1,
+          "limit": 10,
+          "search": "ibrahim"
+        },
+        "response": {
+          "success": true,
+          "message": "All users fetched successfully",
+          "data": [
+            {
+              "_id": "67a333333333333333333333",
+              "username": "ibrahim",
+              "email": "ibrahim@example.com",
+              "role": "Customer"
+            }
+          ],
+          "pagination": {
+            "totalUsers": 1,
+            "currentPage": 1,
+            "totalPages": 1,
+            "limit": 10
+          }
+        }
+      },
+      "PATCH /api/v1/users/:userId/role": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "params": {
+          "userId": "67a333333333333333333333"
+        },
+        "body": {
+          "role": "Admin"
+        },
+        "response": {
+          "success": true,
+          "message": "User role updated successfully",
+          "data": {
+            "userId": "67a333333333333333333333",
+            "role": "Admin"
+          }
+        }
+      },
+      "DELETE /api/v1/users/:userId": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "params": {
+          "userId": "67a333333333333333333333"
+        },
+        "response": {
+          "success": true,
+          "message": "User deleted successfully",
+          "data": null
+        }
+      },
+      "GET /api/v1/users/analytics": {
+        "authRequired": true,
+        "roles": ["Admin"],
+        "response": {
+          "success": true,
+          "message": "Order analytics fetched successfully",
+          "data": {
+            "totalUsers": 1,
+            "totalProducts": 1,
+            "totalOrders": 1,
+            "pendingOrders": 1,
+            "processingOrders": 0,
+            "shippedOrders": 0,
+            "runningOrders": 0,
+            "activeOrders": 1,
+            "deliveredOrders": 0,
+            "cancelledOrders": 0,
+            "totalRevenue": 0,
+            "pendingAmount": 286,
+            "collectedAmount": 0,
+            "unpaidAmount": 286,
+            "averageOrderValue": 0,
+            "deliverySuccessRate": 0,
+            "todayOrders": 1,
+            "todayRevenue": 0
+          }
+        }
+      }
+    }
+  }
+}
